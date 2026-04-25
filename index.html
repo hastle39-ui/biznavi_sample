@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizNavi Q² 診断サンプル｜ブログ用</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Shippori+Mincho:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#c9956b;--navy:#1b2a4a;--cream:#faf8f4;--warm:#f3ede3;
+  --text:#2a2318;--text2:#7a6a5a;--border:rgba(180,150,100,0.2);
+  --radius:16px;
+}
+body{font-family:'Noto Serif JP',serif;background:var(--cream);color:var(--text);line-height:1.8}
+.page{max-width:780px;margin:0 auto;padding:3rem 1.5rem}
+
+/* ヘッダー */
+.blog-header{text-align:center;margin-bottom:4rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+.blog-badge{font-size:10px;letter-spacing:5px;color:var(--gold);display:block;margin-bottom:1rem;font-family:'Shippori Mincho',serif}
+.blog-header h1{font-family:'Shippori Mincho',serif;font-size:clamp(20px,4vw,28px);font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:1rem}
+.blog-header p{font-size:14px;color:var(--text2);line-height:1.8}
+
+/* セクション区切り */
+.case-divider{display:flex;align-items:center;gap:1rem;margin:4rem 0 2rem}
+.case-divider-line{flex:1;height:1px;background:var(--border)}
+.case-divider-label{font-size:11px;letter-spacing:3px;color:var(--gold);white-space:nowrap;font-family:'Shippori Mincho',serif}
+
+/* プロフィールカード */
+.profile-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem 2rem;margin-bottom:2rem;display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap}
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8b88a);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.profile-info{flex:1;min-width:200px}
+.profile-name{font-family:'Shippori Mincho',serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.profile-meta{font-size:12px;color:var(--text2);letter-spacing:1px;margin-bottom:8px}
+.profile-desc{font-size:13px;color:var(--text);line-height:1.7}
+.mbti-tag{display:inline-block;background:var(--navy);color:#e8c99a;font-size:11px;padding:3px 10px;border-radius:4px;letter-spacing:1px;margin-top:6px}
+
+/* 診断スコア */
+.score-section{margin-bottom:2rem}
+.score-section-title{font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:1rem;font-family:'Shippori Mincho',serif}
+.score-bars{display:flex;flex-direction:column;gap:10px}
+.score-bar-row{display:grid;grid-template-columns:140px 1fr 30px;gap:10px;align-items:center}
+.score-bar-label{font-size:12px;color:var(--text2);text-align:right}
+.score-bar-track{height:10px;background:var(--warm);border-radius:20px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:20px;transition:width .8s ease}
+.score-bar-fill.self{background:linear-gradient(90deg,var(--gold),#e8b88a)}
+.score-bar-num{font-size:12px;color:var(--text2);font-weight:bold;text-align:center}
+.score-legend{display:flex;gap:1.5rem;margin-bottom:1rem;font-size:11px;color:var(--text2);align-items:center}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* 会話ブロック */
+.chat-wrap{margin-bottom:2rem}
+.chat-bubble{margin-bottom:1rem;display:flex;gap:12px;align-items:flex-start}
+.chat-bubble.client{flex-direction:row}
+.chat-bubble.navi{flex-direction:row-reverse}
+.chat-icon{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.chat-icon.client-icon{background:linear-gradient(135deg,var(--gold),#e8b88a)}
+.chat-icon.navi-icon{background:var(--navy)}
+.chat-text{max-width:80%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.8}
+.chat-bubble.client .chat-text{background:white;border:1px solid var(--border);border-radius:12px 12px 12px 4px}
+.chat-bubble.navi .chat-text{background:var(--navy);color:#f0ece4;border-radius:12px 12px 4px 12px}
+.chat-name{font-size:10px;color:var(--text2);margin-bottom:4px;letter-spacing:1px}
+.chat-bubble.navi .chat-name{text-align:right;color:#e8c99a}
+
+/* 診断結果カード */
+.result-card{background:white;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:2rem}
+.result-header{background:var(--navy);padding:1.25rem 1.5rem;color:white}
+.result-header-sub{font-size:10px;letter-spacing:3px;color:#e8c99a;margin-bottom:6px;font-family:'Shippori Mincho',serif}
+.result-header h3{font-family:'Shippori Mincho',serif;font-size:20px;font-weight:400;color:white}
+.result-body{padding:1.5rem}
+.result-row{margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.result-row:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.result-row-label{font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;font-family:'Shippori Mincho',serif}
+.result-row-text{font-size:13px;color:var(--text);line-height:1.8}
+.highlight-box{background:var(--warm);border-left:3px solid var(--gold);padding:10px 14px;border-radius:4px;font-size:13px;color:var(--text);line-height:1.8;margin-top:6px}
+.gap-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:bold;margin-right:6px}
+.gap-under{background:#fff3e0;color:#b36000}
+.gap-over{background:#f0f0ff;color:#3333aa}
+
+/* アドバイスカード */
+.advice-card{background:linear-gradient(135deg,#1b2a4a,#2a3d6a);border-radius:var(--radius);padding:1.5rem 2rem;margin-bottom:2rem;color:white}
+.advice-title{font-size:10px;letter-spacing:3px;color:#e8c99a;margin-bottom:1rem;font-family:'Shippori Mincho',serif}
+.advice-item{display:flex;gap:10px;margin-bottom:12px;font-size:13px;line-height:1.7;align-items:flex-start}
+.advice-num{background:#e8c99a;color:var(--navy);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;flex-shrink:0;margin-top:2px}
+
+/* CTAセクション */
+.cta-section{background:white;border:2px solid var(--gold);border-radius:var(--radius);padding:2rem;text-align:center;margin-top:3rem}
+.cta-title{font-family:'Shippori Mincho',serif;font-size:18px;color:var(--navy);margin-bottom:8px}
+.cta-text{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:1.5rem}
+.cta-btn{display:inline-block;background:var(--gold);color:white;padding:14px 32px;border-radius:var(--radius);font-size:14px;text-decoration:none;letter-spacing:2px;font-family:'Shippori Mincho',serif}
+
+/* フッター */
+.blog-footer{text-align:center;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);font-size:11px;color:var(--text2);letter-spacing:2px}
+.blog-footer span{color:var(--gold)}
+
+@media(max-width:600px){
+  .score-bar-row{grid-template-columns:100px 1fr 26px}
+  .score-bar-label{font-size:11px}
+  .profile-card{padding:1rem 1.25rem}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="blog-header">
+  <span class="blog-badge">BIZNAVI Q² — 診断サンプル</span>
+  <h1>「頑張っているのに、なぜか変われない」<br>あなたにも、同じことが起きていませんか？</h1>
+  <p>実際の診断セッションをもとに作成したサンプルです。<br>自己評価と第三者評価のギャップが、停滞の原因を教えてくれます。</p>
+</div>
+
+
+<!-- ======== CASE A ======== -->
+<div class="case-divider">
+  <div class="case-divider-line"></div>
+  <div class="case-divider-label">CASE 01 — セラピスト・40代女性</div>
+  <div class="case-divider-line"></div>
+</div>
+
+<div class="profile-card">
+  <div class="profile-avatar">🌿</div>
+  <div class="profile-info">
+    <div class="profile-name">Aさん（40代・女性）</div>
+    <div class="profile-meta">整体サロン経営 / 5年目 / 一人経営</div>
+    <div class="profile-desc">口コミだけで予約が埋まるほどの人気サロン。でも月収は30万円台から抜け出せず、体も限界。「もっと稼ぎたいけど、これ以上体が動かない」と感じていた。</div>
+    <span class="mbti-tag">INFJ｜慈愛の預言女王</span>
+  </div>
+</div>
+
+<!-- スコア -->
+<div class="score-section">
+  <div class="score-section-title">事前課題 — 自己評価スコア（6段階）</div>
+  <div class="score-legend">
+    <span><span class="legend-dot" style="background:var(--gold)"></span>自己評価</span>
+  </div>
+  <div class="score-bars">
+    <div class="score-bar-row"><div class="score-bar-label">ビジョン・方向性</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:66%"></div></div><div class="score-bar-num">4</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">商品・サービス</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:83%"></div></div><div class="score-bar-num">5</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">集客・発信</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">セールス・成約</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">時間管理</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">事業計画</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">人・チーム</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:16%"></div></div><div class="score-bar-num">1</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">メンタル・エネルギー</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:50%"></div></div><div class="score-bar-num">3</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">パワーパートナー</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+  </div>
+</div>
+
+<!-- 会話サンプル -->
+<div class="chat-wrap">
+  <div class="chat-bubble client">
+    <div class="chat-icon client-icon">🌿</div>
+    <div>
+      <div class="chat-name">Aさん</div>
+      <div class="chat-text">予約はいつも満杯なんです。でも月収が全然上がらなくて。もう体が限界で、これ以上増やせないし…どうしたらいいんでしょう。</div>
+    </div>
+  </div>
+  <div class="chat-bubble navi">
+    <div class="chat-icon navi-icon">👑</div>
+    <div>
+      <div class="chat-name">ビジネスフィッター　加東</div>
+      <div class="chat-text">スコアを見ると、商品への自信は5点と高いですね。でも集客・セールス・時間管理がすべて2点。Aさんは「施術の質」で選ばれているのに、それを仕組みにできていないんです。</div>
+    </div>
+  </div>
+  <div class="chat-bubble client">
+    <div class="chat-icon client-icon">🌿</div>
+    <div>
+      <div class="chat-name">Aさん</div>
+      <div class="chat-text">仕組み…ですか？私、そういうの苦手で。なんか売り込みみたいで嫌なんですよね。</div>
+    </div>
+  </div>
+  <div class="chat-bubble navi">
+    <div class="chat-icon navi-icon">👑</div>
+    <div>
+      <div class="chat-text">INFJタイプのAさんが「売り込み」を嫌うのは自然なことです。でもそれは売り込まなくていい、ということでもあります。Aさんの優しさと施術の質を、「商品設計」に封じ込めればいい。今のAさんは、宝を持ったまま一人で運んでいる状態です。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 診断結果 -->
+<div class="result-card">
+  <div class="result-header">
+    <div class="result-header-sub">DIAGNOSIS RESULT</div>
+    <h3>Aさんの現在地と課題</h3>
+  </div>
+  <div class="result-body">
+    <div class="result-row">
+      <div class="result-row-label">💪 強み（スコア上位）</div>
+      <div class="result-row-text">「商品・サービス」が最高スコア。施術の質と顧客満足度は証明済み。この強みを土台に商品設計を変えることが最速の突破口です。</div>
+    </div>
+    <div class="result-row">
+      <div class="result-row-label">⚠️ 優先改善項目</div>
+      <div class="result-row-text">
+        <span class="gap-badge gap-under">過小評価</span>「セールス・成約」— 実際の成約率は高いのに、自分が苦手だと思い込んでいます。<br><br>
+        <div class="highlight-box">「人・チーム」が1点。一人で全部抱えている構造が、時間・収入・エネルギーすべての限界を作っています。</div>
+      </div>
+    </div>
+    <div class="result-row">
+      <div class="result-row-label">👑 女王タイプ判定</div>
+      <div class="result-row-text">MBTIとスコアがともに「<strong>A：献身的な召使い</strong>」タイプに一致。優しさが武器であると同時に、限界の原因にもなっています。</div>
+    </div>
+  </div>
+</div>
+
+<div class="advice-card">
+  <div class="advice-title">✨ 加東からの3つのアドバイス</div>
+  <div class="advice-item"><div class="advice-num">1</div><div>施術を「時間売り」から「成果売り」に変える。1回〇円ではなく、3ヶ月プログラムで単価を3倍にする。</div></div>
+  <div class="advice-item"><div class="advice-num">2</div><div>口コミで来る顧客の「言葉」をそのままSNS発信に使う。自分で考えなくていい、お客様の声が最強のコンテンツ。</div></div>
+  <div class="advice-item"><div class="advice-num">3</div><div>右腕1人を育てる。受付・予約管理だけ任せるだけで、月5〜10時間が返ってくる。</div></div>
+</div>
+
+
+<!-- ======== CASE B ======== -->
+<div class="case-divider">
+  <div class="case-divider-line"></div>
+  <div class="case-divider-label">CASE 02 — 英語教室・50代女性</div>
+  <div class="case-divider-line"></div>
+</div>
+
+<div class="profile-card">
+  <div class="profile-avatar">📚</div>
+  <div class="profile-info">
+    <div class="profile-name">Bさん（50代・女性）</div>
+    <div class="profile-meta">自宅英語教室 / 10年目 / 生徒15名</div>
+    <div class="profile-desc">10年続いた安定の教室。でも月謝は10年前から変わらず月8,000円。値上げしたいけどNOが言えない。オンライン展開も考えているが、何から始めればいいか分からずに止まっている。</div>
+    <span class="mbti-tag">ISFJ｜安らぎの聖母女王</span>
+  </div>
+</div>
+
+<!-- スコア -->
+<div class="score-section">
+  <div class="score-section-title">事前課題 — 自己評価スコア（6段階）</div>
+  <div class="score-legend">
+    <span><span class="legend-dot" style="background:var(--gold)"></span>自己評価</span>
+  </div>
+  <div class="score-bars">
+    <div class="score-bar-row"><div class="score-bar-label">ビジョン・方向性</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:50%"></div></div><div class="score-bar-num">3</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">商品・サービス</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:66%"></div></div><div class="score-bar-num">4</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">集客・発信</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:16%"></div></div><div class="score-bar-num">1</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">セールス・成約</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:16%"></div></div><div class="score-bar-num">1</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">時間管理</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:66%"></div></div><div class="score-bar-num">4</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">事業計画</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">人・チーム</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:16%"></div></div><div class="score-bar-num">1</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">メンタル・エネルギー</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:66%"></div></div><div class="score-bar-num">4</div></div>
+    <div class="score-bar-row"><div class="score-bar-label">パワーパートナー</div><div class="score-bar-track"><div class="score-bar-fill self" style="width:33%"></div></div><div class="score-bar-num">2</div></div>
+  </div>
+</div>
+
+<!-- 会話サンプル -->
+<div class="chat-wrap">
+  <div class="chat-bubble client">
+    <div class="chat-icon client-icon">📚</div>
+    <div>
+      <div class="chat-name">Bさん</div>
+      <div class="chat-text">10年やってきたんですけど、月謝がずっと8,000円のままで。値上げしたいけど、生徒さんに悪くて言い出せないんです。</div>
+    </div>
+  </div>
+  <div class="chat-bubble navi">
+    <div class="chat-icon navi-icon">👑</div>
+    <div>
+      <div class="chat-name">ビジネスフィッター　加東</div>
+      <div class="chat-text">集客とセールスが両方1点ですね。でも10年続いているということは、Bさんの教室には本物の価値があります。問題は価格ではなく「価値の伝え方」がないことです。</div>
+    </div>
+  </div>
+  <div class="chat-bubble client">
+    <div class="chat-icon client-icon">📚</div>
+    <div>
+      <div class="chat-name">Bさん</div>
+      <div class="chat-text">価値の伝え方…？でも私、SNSとか全然できなくて。何を投稿すればいいのかも分からないし。</div>
+    </div>
+  </div>
+  <div class="chat-bubble navi">
+    <div class="chat-icon navi-icon">👑</div>
+    <div>
+      <div class="chat-text">SNSをやる前に、まず「誰に届けたいか」を決めましょう。ISFJタイプのBさんは、一人ひとりに寄り添うことが最大の強みです。その強みを活かせるターゲットを絞れば、発信内容は自然に決まります。オンライン展開も、その後でいい。</div>
+    </div>
+  </div>
+</div>
+
+<!-- 診断結果 -->
+<div class="result-card">
+  <div class="result-header">
+    <div class="result-header-sub">DIAGNOSIS RESULT</div>
+    <h3>Bさんの現在地と課題</h3>
+  </div>
+  <div class="result-body">
+    <div class="result-row">
+      <div class="result-row-label">💪 強み（スコア上位）</div>
+      <div class="result-row-text">「時間管理」「メンタル・エネルギー」が4点で安定。10年続けてきた継続力と誠実さが最大の武器です。この土台の上に「仕組み」を乗せるだけでいい。</div>
+    </div>
+    <div class="result-row">
+      <div class="result-row-label">⚠️ 優先改善項目</div>
+      <div class="result-row-text">
+        <span class="gap-badge gap-under">大幅過小評価</span>「商品・サービス」— 10年の継続実績が示す品質を、本人が一番信じていない。<br><br>
+        <div class="highlight-box">「集客・発信」「セールス・成約」がともに1点。良いものを作り続けているのに、届ける仕組みがゼロ。これが収入が10年止まっている唯一の理由です。</div>
+      </div>
+    </div>
+    <div class="result-row">
+      <div class="result-row-label">👑 女王タイプ判定</div>
+      <div class="result-row-text">MBTIとスコアがともに「<strong>A：献身的な召使い</strong>」タイプに一致。生徒への優しさが、適切な対価をもらうことへのブレーキになっています。</div>
+    </div>
+  </div>
+</div>
+
+<div class="advice-card">
+  <div class="advice-title">✨ 加東からの3つのアドバイス</div>
+  <div class="advice-item"><div class="advice-num">1</div><div>月謝を来月から12,000円に改定する。10年のキャリアと品質を考えれば、むしろ安すぎる。既存生徒への丁寧な告知文を一緒に作る。</div></div>
+  <div class="advice-item"><div class="advice-num">2</div><div>「英語を話せるようになりたい30〜40代女性」に絞ったInstagramを週2本だけ始める。発信内容は「生徒さんの変化」を一言で書くだけでいい。</div></div>
+  <div class="advice-item"><div class="advice-num">3</div><div>オンラインコース1本を作る。既存の授業内容をそのままZoomで提供するだけで、地域の壁がなくなり受講者が全国に広がる。</div></div>
+</div>
+
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-title">あなたの現在地、一緒に確認しませんか？</div>
+  <p class="cta-text">
+    この診断は、事前課題（約10分）を提出するだけで始まります。<br>
+    自己評価と第三者評価のギャップを見ることで、<br>「なぜ頑張っているのに変われないのか」の答えが見つかります。<br><br>
+    <strong>まずは30分の無料個別相談から。</strong>
+  </p>
+  <a href="https://lin.ee/Pn19kWr" target="_blank" rel="noopener" class="cta-btn">💬 LINEで無料30分相談を予約する</a>
+</div>
+
+<div class="blog-footer">
+  <span>BizNavi Q²</span> — すべての迷子に、地図を。<br>
+  起業家専門ビジネスフィッター　加東憲弥
+</div>
+
+</div>
+</body>
+</html>
